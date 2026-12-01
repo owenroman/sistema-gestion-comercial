@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestión Comercial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background-color: #f3f4f6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #1f2937;
+    }
+    .nav-item.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabecera Superior -->
+  <header class="bg-white border-b border-gray-200 px-6 py-3 flex justify-between items-center shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="bg-blue-700 text-white p-1.5 rounded">
+        <i data-lucide="briefcase" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold text-gray-800 leading-tight">Sistema de Gestión Comercial</h1>
+        <p class="text-xs text-gray-500">Administración de Clientes, Ventas e Inventario</p>
+      </div>
+    </div>
+
+    <!-- Indicador de Cotizacion del Dolar en vivo -->
+    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded text-xs">
+      <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-600"></i>
+      <span class="text-gray-600">Cotización Referencial:</span>
+      <strong id="header-cotizacion" class="text-gray-900">Cargando...</strong>
+    </div>
+  </header>
+
+  <!-- Cuerpo Principal: Barra Lateral a la IZQUIERDA + Contenido a la DERECHA -->
+  <div class="flex-1 flex flex-col md:flex-row">
+
+    <!-- BARRA DE NAVEGACION VERTICAL SITUADA A LA IZQUIERDA -->
+    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-gray-200 p-4 flex flex-col justify-between shadow-sm">
+      <div>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-2">Módulos del Sistema</p>
+        <nav class="flex flex-col gap-1.5">
+          <button id="nav-dashboard" onclick="cambiarPantalla('dashboard')" class="nav-item active w-full text-left px-3 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2.5 transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Panel Principal
+          </button>
+
+          <button id="nav-carga-clientes" onclick="cambiarPantalla('carga-clientes')" class="nav-item w-full text-left px-3 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2.5 transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Nuevo Cliente
+          </button>
+
+          <button id="nav-consulta-clientes" onclick="cambiarPantalla('consulta-clientes')" class="nav-item w-full text-left px-3 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2.5 transition">
+            <i data-lucide="users" class="w-4 h-4"></i> Directorio de Clientes
+          </button>
+
+          <button id="nav-carga-ventas" onclick="cambiarPantalla('carga-ventas')" class="nav-item w-full text-left px-3 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2.5 transition">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Registro de Ventas
+          </button>
+
+          <button id="nav-carga-mercaderia" onclick="cambiarPantalla('carga-mercaderia')" class="nav-item w-full text-left px-3 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2.5 transition">
+            <i data-lucide="package" class="w-4 h-4"></i> Inventario
+          </button>
+        </nav>
+      </div>
+
+      <div class="mt-8 pt-4 border-t border-gray-100 px-2">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <span id="indicador-estado" class="w-2 h-2 rounded-full bg-gray-400"></span>
+          <span id="texto-estado">Conectando...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area de Contenido Principal -->
+    <main class="flex-1 p-6 max-w-5xl mx-auto w-full">
+
+      <!-- 1. PANEL PRINCIPAL (DASHBOARD) -->
+      <section id="pantalla-dashboard" class="seccion-pantalla space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800">Resumen General</h2>
+          <p class="text-sm text-gray-500">Estado actual de los registros almacenados en el sistema.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-gray-200 p-4 rounded-lg shadow-sm">
+            <div class="flex items-center justify-between text-gray-500 mb-2">
+              <span class="text-xs font-semibold uppercase">Clientes Activos</span>
+              <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+            </div>
+            <span id="dash-cant-clientes" class="text-2xl font-bold text-gray-800">0</span>
+          </div>
+
+          <div class="bg-white border border-gray-200 p-4 rounded-lg shadow-sm">
+            <div class="flex items-center justify-between text-gray-500 mb-2">
+              <span class="text-xs font-semibold uppercase">Ventas Realizadas</span>
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <span id="dash-cant-ventas" class="text-2xl font-bold text-gray-800">0</span>
+          </div>
+
+          <div class="bg-white border border-gray-200 p-4 rounded-lg shadow-sm">
+            <div class="flex items-center justify-between text-gray-500 mb-2">
+              <span class="text-xs font-semibold uppercase">Total Facturado</span>
+              <i data-lucide="banknote" class="w-4 h-4 text-indigo-600"></i>
+            </div>
+            <span id="dash-total-pyg" class="text-xl font-bold text-gray-800">Gs. 0</span>
+          </div>
+
+          <div class="bg-white border border-gray-200 p-4 rounded-lg shadow-sm">
+            <div class="flex items-center justify-between text-gray-500 mb-2">
+              <span class="text-xs font-semibold uppercase">Artículos en Stock</span>
+              <i data-lucide="package" class="w-4 h-4 text-amber-600"></i>
+            </div>
+            <span id="dash-cant-mercaderia" class="text-2xl font-bold text-gray-800">0</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 p-5 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-gray-800">Tipo de Cambio Dólar Estadounidense (USD / PYG)</h3>
+            <p id="dash-cotizacion-detalle" class="text-xs text-gray-500 mt-1">Consultando servicio de divisas...</p>
+          </div>
+          <button onclick="cargarDashboard()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-3 py-2 rounded border border-gray-300 flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Actualizar Datos
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. REGISTRO DE CLIENTES -->
+      <section id="pantalla-carga-clientes" class="seccion-pantalla hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800">Registrar Nuevo Cliente</h2>
+          <p class="text-sm text-gray-500">Complete los datos personales del cliente para habilitarlo en el sistema.</p>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-6 max-w-xl">
+          <form id="form-cliente" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Nombre</label>
+                <input type="text" id="cli-nombre" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded focus:outline-none focus:border-blue-600" placeholder="Ej: Juan">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Apellido</label>
+                <input type="text" id="cli-apellido" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded focus:outline-none focus:border-blue-600" placeholder="Ej: Pérez">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Nro. de Documento (C.I. / RUC)</label>
+                <input type="text" id="cli-documento" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded focus:outline-none focus:border-blue-600" placeholder="Ej: 4567890">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Nro. de Celular</label>
+                <input type="text" id="cli-celular" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded focus:outline-none focus:border-blue-600" placeholder="Ej: 0981 123 456">
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" id="btn-guardar-cliente" class="bg-blue-700 hover:bg-blue-800 text-white font-medium px-4 py-2 text-sm rounded flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i> Guardar Cliente
+              </button>
+            </div>
+          </form>
+
+          <div id="alerta-cliente" class="mt-4 hidden p-3 rounded text-xs border"></div>
+        </div>
+      </section>
+
+      <!-- 3. DIRECTORIO / CONSULTA DE CLIENTES -->
+      <section id="pantalla-consulta-clientes" class="seccion-pantalla hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800">Directorio de Clientes</h2>
+          <p class="text-sm text-gray-500">Busque clientes por nombre, apellido, número de documento o celular.</p>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input type="text" id="input-buscar-cliente" placeholder="Buscar por nombre, apellido, documento o celular..." class="border border-gray-300 px-3 py-2 text-sm rounded flex-1 focus:outline-none focus:border-blue-600">
+            <button onclick="buscarClientes()" class="bg-blue-700 hover:bg-blue-800 text-white font-medium px-4 py-2 text-sm rounded flex items-center justify-center gap-1.5">
+              <i data-lucide="search" class="w-4 h-4"></i> Buscar
+            </button>
+            <button onclick="cargarTodosClientes()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-medium px-4 py-2 text-sm rounded flex items-center justify-center gap-1.5">
+              <i data-lucide="list" class="w-4 h-4"></i> Ver Todos
+            </button>
+          </div>
+
+          <div id="contenedor-clientes" class="overflow-x-auto">
+            <p class="text-xs text-gray-500">Cargando listado de clientes...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. REGISTRO DE VENTAS -->
+      <section id="pantalla-carga-ventas" class="seccion-pantalla hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800">Registro de Ventas</h2>
+          <p class="text-sm text-gray-500">Seleccione el cliente por su número de documento y elija artículos disponibles en el inventario.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-5 h-fit">
+            <h3 class="text-sm font-bold text-gray-800 mb-3 border-b pb-2">Nueva Operación</h3>
+            <form id="form-venta" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Nro. de Documento del Cliente</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="vta-documento" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded" placeholder="Ej: 4567890">
+                  <button type="button" onclick="verificarClienteVenta()" class="bg-gray-100 hover:bg-gray-200 border border-gray-300 px-3 py-2 rounded text-xs font-semibold text-gray-700">
+                    Validar
+                  </button>
+                </div>
+                <p id="vta-cliente-info" class="text-xs mt-1 text-gray-500">Ingrese el documento y presione Validar.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Producto del Inventario</label>
+                <select id="vta-producto-select" required onchange="calcularTotalVentaPreview()" class="w-full border border-gray-300 px-3 py-2 text-sm rounded bg-white">
+                  <option value="">Seleccione un artículo...</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Cantidad</label>
+                <input type="number" id="vta-cantidad" min="1" value="1" required oninput="calcularTotalVentaPreview()" class="w-full border border-gray-300 px-3 py-2 text-sm rounded">
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 p-2.5 rounded text-xs flex justify-between items-center">
+                <span class="text-gray-600 font-medium">Total Estimado:</span>
+                <strong id="vta-total-preview" class="text-sm text-gray-900">Gs. 0</strong>
+              </div>
+
+              <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium px-4 py-2 text-sm rounded flex items-center justify-center gap-1.5">
+                <i data-lucide="check-circle" class="w-4 h-4"></i> Confirmar Venta
+              </button>
+            </form>
+            <div id="alerta-venta" class="mt-3 hidden p-2.5 rounded text-xs border"></div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white border border-gray-200 rounded-lg shadow-sm p-5 overflow-x-auto">
+            <h3 class="text-sm font-bold text-gray-800 mb-3 border-b pb-2">Historial de Ventas</h3>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase">
+                  <th class="py-2.5 px-3">Fecha</th>
+                  <th class="py-2.5 px-3">Cliente (Doc.)</th>
+                  <th class="py-2.5 px-3">Artículo</th>
+                  <th class="py-2.5 px-3 text-center">Cant.</th>
+                  <th class="py-2.5 px-3 text-right">Total (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right">USD</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-ventas-body" class="divide-y divide-gray-200">
+                <tr><td colspan="6" class="py-4 text-center text-gray-500">No hay ventas registradas aún.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONTROL DE INVENTARIO / MERCADERIA -->
+      <section id="pantalla-carga-mercaderia" class="seccion-pantalla hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800">Control de Inventario</h2>
+          <p class="text-sm text-gray-500">Registre artículos con su precio unitario y cantidad; el código interno se genera automáticamente.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-5 h-fit">
+            <h3 class="text-sm font-bold text-gray-800 mb-3 border-b pb-2">Alta de Artículo</h3>
+            <form id="form-mercaderia" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Descripción del Artículo</label>
+                <input type="text" id="mer-descripcion" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded" placeholder="Ej: Monitor LED 24 pulgadas">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Precio Unitario (Gs.)</label>
+                <input type="number" id="mer-precio" min="1" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded" placeholder="Ej: 850000">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Cantidad Disponible</label>
+                <input type="number" id="mer-cantidad" min="0" required class="w-full border border-gray-300 px-3 py-2 text-sm rounded" placeholder="Ej: 10">
+              </div>
+
+              <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium px-4 py-2 text-sm rounded flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar al Inventario
+              </button>
+            </form>
+            <div id="alerta-mercaderia" class="mt-3 hidden p-2.5 rounded text-xs border"></div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white border border-gray-200 rounded-lg shadow-sm p-5 overflow-x-auto">
+            <h3 class="text-sm font-bold text-gray-800 mb-3 border-b pb-2">Existencias Actuales</h3>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase">
+                  <th class="py-2.5 px-3">Código</th>
+                  <th class="py-2.5 px-3">Descripción</th>
+                  <th class="py-2.5 px-3 text-right">Precio (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right">Stock</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-mercaderia-body" class="divide-y divide-gray-200">
+                <tr><td colspan="4" class="py-4 text-center text-gray-500">No hay mercaderías registradas aún.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- POP-UP MODAL: CLIENTE NO ENCONTRADO -->
+  <div id="modal-cliente-no-existe" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center gap-3 text-amber-600">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        <h3 class="text-base font-bold text-gray-900">Cliente no registrado</h3>
+      </div>
+      <p class="text-xs text-gray-600 leading-relaxed">
+        El número de documento ingresado no figura en el directorio de clientes. Para registrar una venta, primero debe dar de alta al cliente.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="cerrarModalCliente()" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded border border-gray-300">
+          Cancelar
+        </button>
+        <button onclick="redirigirANuevoCliente()" class="px-4 py-2 text-xs font-medium bg-blue-700 hover:bg-blue-800 text-white rounded">
+          Ir a Registrar Cliente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-gray-200 py-3 px-6 text-center text-xs text-gray-500">
+    Sistema de Gestión Comercial © 2026 - Todos los derechos reservados
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
