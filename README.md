@@ -51,7 +51,7 @@ El proyecto sigue una arquitectura desacoplada de tres capas:
 ## Instalación
 1. Clonar el repositorio o descargar el código fuente:
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone (https://github.com/owenroman/sistema-gestion-comercial)
    cd sistema-gestion-web
    ```
 2. Instalar las dependencias del backend:
