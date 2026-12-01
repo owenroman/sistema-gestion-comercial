@@ -99,8 +99,8 @@ npm start
   * Aplicación Web: `http://localhost:3000`
   * API Resumen: `http://localhost:3000/api/dashboard`
 * **Entorno Desplegado (Producción):**
-  * Aplicación Web: `<COMPLETAR_CON_URL_DE_RENDER>`
-  * API Resumen: `<COMPLETAR_CON_URL_DE_RENDER>/api/dashboard`
+  * Aplicación Web: `https://sistema-gestion-comercial-hjuv.onrender.com`
+  * API Resumen: `https://sistema-gestion-comercial-hjuv.onrender.com/api/dashboard`
 
 ---
 
